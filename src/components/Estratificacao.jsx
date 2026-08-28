@@ -1,10 +1,12 @@
+import estratificacaoRisco from '../assets/estratificacao-risco.png'
+
 function Estratificacao() {
   return (
     <section className="estratificacao">
       <div className="container estratificacao-container">
         <div className="estratificacao-imagem">
           <img
-            src="/src/assets/estratificacao-risco.png"
+            src={estratificacaoRisco}
             alt="Material sobre estratificação de risco"
           />
         </div>
