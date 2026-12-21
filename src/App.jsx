@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import './App.css'
 import Header from './components/Header'
@@ -6,7 +7,6 @@ import Servicos from './components/Servicos'
 import Agendamento from './components/Agendamento'
 import Fila from './components/Fila'
 import Campanhas from './components/Campanhas'
-import ODS from './components/ODS'
 import Estratificacao from './components/Estratificacao'
 import Destaque from './Destaque'
 import Informacoes from './components/Informacoes'
@@ -19,15 +19,14 @@ function App() {
     <>
       <Header />
       <Hero />
-      <ODS />
       <Servicos onVerVacinacao={() => setMostrarCampanha(true)} />
       <Agendamento />
       <Fila />
       <Estratificacao />
       <Campanhas
-  mostrarAviso={mostrarCampanha}
-  onVerVacinacao={() => setMostrarCampanha(true)}
-/>
+        mostrarAviso={mostrarCampanha}
+        onVerVacinacao={() => setMostrarCampanha(true)}
+      />
       <Destaque />
       <Informacoes />
       <Footer />
