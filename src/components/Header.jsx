@@ -10,7 +10,7 @@ function Header() {
           <a href="#inicio">Início</a>
           <a href="#servicos">Serviços</a>
           <a href="#agendamento">Agendamento</a>
-          <a href="#fila">Acompanhar Fila</a>
+          <a href="#fila">Acompanhar solicitação</a>
           <a href="#campanhas">Campanhas</a>
           <a href="#contato">Contato</a>
         </nav>
