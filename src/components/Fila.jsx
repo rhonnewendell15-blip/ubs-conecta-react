@@ -9,8 +9,27 @@ function Fila() {
   const [erro, setErro] = useState('')
   const [consultando, setConsultando] = useState(false)
 
+  const mensagensStatus = {
+    PENDENTE:
+      'Compareça à recepção da UBS na data e no horário solicitados, portando seu protocolo, documento de identificação e Cartão SUS. O agendamento será confirmado após a realização ou atualização do cadastro.',
+
+    CONFIRMADO:
+      'Seu agendamento foi confirmado pela recepção da UBS. Aguarde o encaminhamento para o serviço solicitado.',
+
+    CANCELADO:
+      'Sua solicitação de agendamento foi cancelada. Caso necessário, realize uma nova solicitação.',
+
+    EM_ATENDIMENTO:
+      'Seu atendimento está em andamento.',
+
+    CONCLUIDO:
+      'Seu atendimento foi concluído.'
+  }
+
   async function consultarFila(event) {
     event.preventDefault()
+
+    if (consultando) return
 
     const codigo = protocolo.trim().toUpperCase()
 
@@ -102,7 +121,7 @@ function Fila() {
               placeholder="Digite seu protocolo"
               value={protocolo}
               onChange={(event) =>
-                setProtocolo(event.target.value)
+                setProtocolo(event.target.value.toUpperCase())
               }
               required
             />
@@ -121,12 +140,19 @@ function Fila() {
           )}
 
           {resultado && (
-            <p className="fila-status">
-              <strong>Status:</strong>{' '}
-              {resultado.status === 'PENDENTE'
-                ? 'Aguardando confirmação da unidade.'
-                : resultado.status}
-            </p>
+            <div className="fila-status" role="status">
+
+              <p>
+                <strong>Status:</strong>{' '}
+                {resultado.status}
+              </p>
+
+              <p style={{ marginTop: '10px', lineHeight: '1.6' }}>
+                {mensagensStatus[resultado.status] ||
+                  'Consulte a recepção da UBS para mais informações.'}
+              </p>
+
+            </div>
           )}
 
         </div>
