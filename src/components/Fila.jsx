@@ -1,45 +1,53 @@
+
 import { useState } from 'react'
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8081'
 
 function Fila() {
   const [protocolo, setProtocolo] = useState('')
   const [resultado, setResultado] = useState(null)
   const [erro, setErro] = useState('')
+  const [consultando, setConsultando] = useState(false)
 
-  function consultarFila(event) {
+  async function consultarFila(event) {
     event.preventDefault()
 
-    const protocoloDigitado = protocolo.trim().toUpperCase()
-
-    if (!protocoloDigitado) {
-      setErro('Informe o protocolo para consultar a fila.')
-      setResultado(null)
-      return
-    }
-
-    const agendamentosSalvos =
-      JSON.parse(localStorage.getItem('agendamentosUBS')) || []
-
-    const agendamentoEncontrado = agendamentosSalvos.find(
-      (agendamento) =>
-        agendamento.protocolo === protocoloDigitado
-    )
-
-    if (!agendamentoEncontrado) {
-      setErro(
-        'Protocolo não encontrado. Verifique o código informado.'
-      )
-      setResultado(null)
-      return
-    }
+    const codigo = protocolo.trim().toUpperCase()
 
     setErro('')
+    setResultado(null)
 
-    setResultado({
-      senha: agendamentoEncontrado.protocolo,
-      posicao: agendamentoEncontrado.posicao,
-      tempo: agendamentoEncontrado.tempo,
-      status: agendamentoEncontrado.status,
-    })
+    if (!codigo) {
+      setErro('Informe o protocolo da solicitação.')
+      return
+    }
+
+    setConsultando(true)
+
+    try {
+      const resposta = await fetch(
+        `${API_URL}/protocolo?protocolo=${encodeURIComponent(codigo)}`
+      )
+
+      const dados = await resposta.json()
+
+      if (!resposta.ok) {
+        throw new Error(
+          dados.erro || 'Protocolo não encontrado.'
+        )
+      }
+
+      setResultado(dados)
+
+    } catch (error) {
+      setErro(
+        error instanceof TypeError
+          ? 'Servidor indisponível. Tente novamente.'
+          : error.message
+      )
+    } finally {
+      setConsultando(false)
+    }
   }
 
   return (
@@ -51,67 +59,63 @@ function Fila() {
             Acompanhe seu atendimento
           </span>
 
-          <h2>Acompanhar fila</h2>
+          <h2>Acompanhar solicitação</h2>
 
           <p>
-            Consulte sua posição na fila e acompanhe uma estimativa do tempo de
-            espera para o atendimento.
+            Consulte a situação da sua solicitação de
+            agendamento pelo protocolo recebido.
           </p>
 
           <div className="fila-resumo">
-            <div>
-              <span>Sua senha</span>
+            <div style={{ overflowWrap: 'anywhere' }}>
+              <span>Seu protocolo</span>
               <strong>
-                {resultado ? resultado.senha : '--'}
+                {resultado ? resultado.protocolo : '--'}
               </strong>
             </div>
 
             <div>
-              <span>Posição na fila</span>
+              <span>Situação</span>
               <strong>
-                {resultado ? `${resultado.posicao}º` : '--'}
-              </strong>
-            </div>
-
-            <div>
-              <span>Tempo estimado</span>
-              <strong>
-                {resultado ? resultado.tempo : '--'}
+                {resultado ? resultado.status : '--'}
               </strong>
             </div>
           </div>
         </div>
 
         <div className="fila-card">
-          <h3>Consulte sua senha ou protocolo</h3>
+          <h3>Consultar protocolo</h3>
 
           <p>
-            Informe o código recebido no atendimento para visualizar sua posição
-            na fila.
+            Informe o código recebido ao solicitar
+            seu agendamento.
           </p>
 
           <form onSubmit={consultarFila}>
             <label htmlFor="protocolo">
-              Senha ou protocolo
+              Protocolo
             </label>
 
             <input
               type="text"
               id="protocolo"
-              placeholder="Ex.: UBS-1234"
+              placeholder="Digite seu protocolo"
               value={protocolo}
               onChange={(event) =>
                 setProtocolo(event.target.value)
               }
+              required
             />
 
-            <button type="submit">
-              Consultar fila
+            <button type="submit" disabled={consultando}>
+              {consultando
+                ? 'Consultando...'
+                : 'Consultar solicitação'}
             </button>
           </form>
 
           {erro && (
-            <p className="fila-erro">
+            <p className="fila-erro" role="alert">
               {erro}
             </p>
           )}
@@ -119,11 +123,13 @@ function Fila() {
           {resultado && (
             <p className="fila-status">
               <strong>Status:</strong>{' '}
-              {resultado.status}
+              {resultado.status === 'PENDENTE'
+                ? 'Aguardando confirmação da unidade.'
+                : resultado.status}
             </p>
           )}
-        </div>
 
+        </div>
       </div>
     </section>
   )
