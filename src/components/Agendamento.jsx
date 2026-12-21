@@ -1,64 +1,78 @@
+
 import { useState } from 'react'
 import { MapPin } from 'lucide-react'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8081'
+
 function Agendamento() {
   const [mensagem, setMensagem] = useState('')
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
-  function solicitarAgendamento(event) {
+  async function solicitarAgendamento(event) {
     event.preventDefault()
 
-    const form = event.target
+    if (enviando) return
+
+    const form = event.currentTarget
     const servico = form.servico.value
     const data = form.data.value
     const horario = form.horario.value
-    const nome = form.nome.value
+    const nome = form.nome.value.trim()
 
-    const numeroProtocolo = Math.floor(1000 + Math.random() * 9000)
-    const protocolo = `UBS-${numeroProtocolo}`
+    setMensagem('')
+    setErro('')
+    setEnviando(true)
 
-    const partesData = data.split('-')
-    const dataFormatada = `${partesData[2]}/${partesData[1]}/${partesData[0]}`
+    try {
+      const resposta = await fetch(`${API_URL}/agendamentos`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+          nome,
+          servico,
+          data,
+          horario
+        })
+      })
 
-    const agendamentosSalvos =
-      JSON.parse(localStorage.getItem('agendamentosUBS')) || []
+      const resultado = await resposta.json()
 
-    const posicao = agendamentosSalvos.length + 1
-    const tempoMinutos = posicao * 5
+      if (!resposta.ok || !resultado.protocolo) {
+        throw new Error(
+          resultado.erro || 'Não foi possível registrar a solicitação.'
+        )
+      }
 
-    const novoAgendamento = {
-      protocolo,
-      nome,
-      servico,
-      data: dataFormatada,
-      horario,
-      posicao,
-      tempo: `${tempoMinutos} minutos`,
-      status:
-        posicao === 1
-          ? 'Próximo atendimento'
-          : 'Aguardando atendimento',
+      const protocolo = resultado.protocolo
+      const partesData = data.split('-')
+      const dataFormatada =
+        `${partesData[2]}/${partesData[1]}/${partesData[0]}`
+
+      setMensagem(
+        `${nome}, sua solicitação para ${servico} foi registrada para o dia ${dataFormatada}, às ${horario}. Seu protocolo é ${protocolo}. Status: ${resultado.status}.`
+      )
+
+      form.reset()
+
+    } catch (error) {
+      setErro(
+        error instanceof TypeError
+          ? 'Servidor indisponível. Verifique a conexão e tente novamente.'
+          : error.message
+      )
+    } finally {
+      setEnviando(false)
     }
-
-    agendamentosSalvos.push(novoAgendamento)
-
-    localStorage.setItem(
-      'agendamentosUBS',
-      JSON.stringify(agendamentosSalvos)
-    )
-
-    localStorage.setItem('protocoloAgendamento', protocolo)
-
-    setMensagem(
-      `${nome}, sua solicitação para ${servico} foi registrada para o dia ${dataFormatada}, às ${horario}. Seu protocolo é ${protocolo}.`
-    )
-
-    form.reset()
   }
 
   return (
     <section id="agendamento" className="agendamento">
       <div className="container agendamento-container">
         <div className="agendamento-texto">
+
           <span className="section-tag">
             Planeje seu atendimento
           </span>
@@ -66,14 +80,14 @@ function Agendamento() {
           <h2>Agendamento</h2>
 
           <p>
-            Escolha o serviço, a data e o horário desejado para solicitar seu
-            atendimento na UBS.
+            Escolha o serviço, a data e o horário desejado para solicitar
+            seu atendimento na UBS.
           </p>
 
           <div className="agendamento-beneficios">
+
             <div className="beneficio">
               <div className="beneficio-icone">✓</div>
-
               <div>
                 <strong>Mais organização</strong>
                 <span>
@@ -84,11 +98,10 @@ function Agendamento() {
 
             <div className="beneficio">
               <div className="beneficio-icone">◷</div>
-
               <div>
-                <strong>Menos espera</strong>
+                <strong>Acompanhamento da solicitação</strong>
                 <span>
-                  Escolha o melhor período para ser atendido.
+                  Consulte a situação pelo protocolo recebido.
                 </span>
               </div>
             </div>
@@ -105,54 +118,34 @@ function Agendamento() {
                 </span>
               </div>
             </div>
+
           </div>
         </div>
 
         <div className="agendamento-card">
+
+          <p>
+            Protótipo acadêmico. Utilize somente dados fictícios.
+          </p>
+
           <form onSubmit={solicitarAgendamento}>
-            <label htmlFor="servico">
-              Serviço
-            </label>
 
-            <select
-              id="servico"
-              name="servico"
-              required
-            >
-              <option value="">
-                Selecione um serviço
-              </option>
+            <label htmlFor="servico">Serviço</label>
 
-              <option value="Consulta médica">
-                Consulta médica
-              </option>
-
-              <option value="Enfermagem">
-                Enfermagem
-              </option>
-
-              <option value="Vacinação">
-                Vacinação
-              </option>
-
-              <option value="Pré-natal">
-                Pré-natal
-              </option>
-
-              <option value="Saúde da criança">
-                Saúde da criança
-              </option>
-
-              <option value="Odontologia">
-                Odontologia
-              </option>
+            <select id="servico" name="servico" required>
+              <option value="">Selecione um serviço</option>
+              <option value="Consulta médica">Consulta médica</option>
+              <option value="Enfermagem">Enfermagem</option>
+              <option value="Vacinação">Vacinação</option>
+              <option value="Pré-natal">Pré-natal</option>
+              <option value="Saúde da criança">Saúde da criança</option>
+              <option value="Odontologia">Odontologia</option>
             </select>
 
             <div className="form-linha">
+
               <div>
-                <label htmlFor="data">
-                  Data
-                </label>
+                <label htmlFor="data">Data</label>
 
                 <input
                   type="date"
@@ -164,9 +157,7 @@ function Agendamento() {
               </div>
 
               <div>
-                <label htmlFor="horario">
-                  Horário
-                </label>
+                <label htmlFor="horario">Horário</label>
 
                 <input
                   type="time"
@@ -175,34 +166,41 @@ function Agendamento() {
                   required
                 />
               </div>
+
             </div>
 
-            <label htmlFor="nome">
-              Nome do paciente
-            </label>
+            <label htmlFor="nome">Nome do paciente</label>
 
             <input
               type="text"
               id="nome"
               name="nome"
-              placeholder="Digite seu nome completo"
+              placeholder="Digite um nome fictício"
               required
             />
 
-            <button type="submit">
-              Solicitar agendamento
+            <button type="submit" disabled={enviando}>
+              {enviando
+                ? 'Enviando solicitação...'
+                : 'Solicitar agendamento'}
             </button>
+
           </form>
 
           {mensagem && (
             <div className="mensagem-sucesso">
               <strong>
-                Agendamento solicitado com sucesso!
+                Solicitação registrada com sucesso!
               </strong>
-
               <p>{mensagem}</p>
+              <p>Aguarde a confirmação da unidade.</p>
             </div>
           )}
+
+          {erro && (
+            <p className="fila-erro" role="alert">{erro}</p>
+          )}
+
         </div>
       </div>
     </section>
