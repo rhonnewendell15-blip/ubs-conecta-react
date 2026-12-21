@@ -1,3 +1,4 @@
+
 function Footer() {
   return (
     <footer id="contato" className="footer">
@@ -6,20 +7,28 @@ function Footer() {
           <div>
             <h3>UBS Conecta</h3>
             <p>
-              Aplicação web acadêmica vinculada ao ODS 3 – Saúde e Bem-Estar.
+              Portal acadêmico voltado à organização e ao
+              acompanhamento do atendimento em saúde pública.
             </p>
+            <p>Presidente Juscelino - MA</p>
           </div>
 
           <div className="footer-direita">
-            <p>Desenvolvido por Rhonne Wêndell e Walben Teixeira</p>
-            <p>UBS Lidimar Baima Alves</p>
+            <p><strong>Autores do projeto integrado</strong></p>
+            <p>Deivid Gabriel Marques Gomes</p>
+            <p>Rhonne Wêndell Rodrigues Lemos</p>
+            <p>Walben Oliveira Teixeira</p>
           </div>
         </div>
 
         <div className="footer-linha"></div>
 
         <p className="footer-final">
-          Projeto desenvolvido para a disciplina de Desenvolvimento Web.
+          Universidade Estadual do Maranhão - UEMA
+          <br />
+          Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas
+          <br />
+          Protótipo acadêmico - 2026
         </p>
       </div>
     </footer>
