@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { MapPin } from 'lucide-react'
 
@@ -45,14 +46,18 @@ function Agendamento() {
         )
       }
 
-      const protocolo = resultado.protocolo
       const partesData = data.split('-')
       const dataFormatada =
         `${partesData[2]}/${partesData[1]}/${partesData[0]}`
 
-      setMensagem(
-        `${nome}, sua solicitação para ${servico} foi registrada para o dia ${dataFormatada}, às ${horario}. Seu protocolo é ${protocolo}. Status: ${resultado.status}.`
-      )
+      setMensagem({
+        nome,
+        servico,
+        data: dataFormatada,
+        horario,
+        protocolo: resultado.protocolo,
+        status: resultado.status
+      })
 
       form.reset()
 
@@ -79,8 +84,9 @@ function Agendamento() {
           <h2>Agendamento</h2>
 
           <p>
-            Escolha o serviço, a data e o horário desejado para solicitar
-            seu atendimento na UBS.
+            Escolha o serviço, a data e o horário desejado.
+            A confirmação será realizada presencialmente
+            na recepção da UBS.
           </p>
 
           <div className="agendamento-beneficios">
@@ -111,9 +117,10 @@ function Agendamento() {
               </div>
 
               <div>
-                <strong>Atendimento na unidade</strong>
+                <strong>Confirmação presencial</strong>
                 <span>
-                  Solicitação vinculada à UBS Lidimar Baima Alves.
+                  Apresente seu protocolo e seus documentos
+                  na recepção da UBS Lidimar Baima Alves.
                 </span>
               </div>
             </div>
@@ -197,12 +204,63 @@ function Agendamento() {
           </form>
 
           {mensagem && (
-            <div className="mensagem-sucesso">
+            <div className="mensagem-sucesso" role="status">
+
               <strong>
                 Solicitação registrada com sucesso!
               </strong>
-              <p>{mensagem}</p>
-              <p>Aguarde a confirmação da unidade.</p>
+
+              <p>Paciente: {mensagem.nome}</p>
+              <p>Serviço: {mensagem.servico}</p>
+              <p>Data: {mensagem.data}</p>
+              <p>Horário: {mensagem.horario}</p>
+
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '14px',
+                  margin: '14px 0',
+                  border: '1px dashed currentColor',
+                  borderRadius: '8px'
+                }}
+              >
+                <span>Seu protocolo de agendamento</span>
+
+                <strong
+                  style={{
+                    display: 'block',
+                    fontSize: '28px',
+                    letterSpacing: '2px',
+                    marginTop: '8px'
+                  }}
+                >
+                  {mensagem.protocolo}
+                </strong>
+              </div>
+
+              <p>
+                <strong>Status:</strong> {mensagem.status}
+              </p>
+
+              <p>
+                <strong>Orientações para o atendimento:</strong>
+              </p>
+
+              <p>
+                Compareça à recepção da UBS na data e no horário
+                solicitados, portando seu protocolo, documento de
+                identificação e Cartão SUS.
+              </p>
+
+              <p>
+                O agendamento será confirmado após a realização
+                ou atualização do cadastro na recepção.
+              </p>
+
+              <p>
+                <strong>Guarde seu protocolo!</strong>
+              </p>
+
             </div>
           )}
 
