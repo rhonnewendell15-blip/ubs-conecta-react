@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { MapPin } from 'lucide-react'
 
@@ -124,10 +123,6 @@ function Agendamento() {
 
         <div className="agendamento-card">
 
-          <p>
-            Protótipo acadêmico. Utilize somente dados fictícios.
-          </p>
-
           <form onSubmit={solicitarAgendamento}>
 
             <label htmlFor="servico">Serviço</label>
@@ -175,7 +170,8 @@ function Agendamento() {
               type="text"
               id="nome"
               name="nome"
-              placeholder="Digite um nome fictício"
+              placeholder="Nome completo"
+              maxLength={150}
               required
             />
 
@@ -184,6 +180,19 @@ function Agendamento() {
                 ? 'Enviando solicitação...'
                 : 'Solicitar agendamento'}
             </button>
+
+            <p
+              style={{
+                fontSize: '12px',
+                color: '#64748b',
+                textAlign: 'center',
+                marginTop: '14px',
+                lineHeight: '1.5'
+              }}
+            >
+              Ambiente demonstrativo para fins acadêmicos.
+              Não informe dados pessoais reais.
+            </p>
 
           </form>
 
